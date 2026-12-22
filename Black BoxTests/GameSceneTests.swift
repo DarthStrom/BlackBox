@@ -262,3 +262,51 @@ class GameSceneTests: XCTestCase {
         }
     }
 }
+
+class TouchBoundaryTests: XCTestCase {
+
+    func testEveryTapDoesAtMostOneThing() {
+        let scene = GameScene(size: CGSize(width: 390, height: 390))
+        let game = BlackBoxGame(size: 4)
+        scene.game = game
+
+        for start in [scene.border + scene.cellWidth, scene.size.width - scene.border - scene.cellWidth] {
+            for offset in stride(from: CGFloat(-1), through: 1, by: 0.1) {
+                for cell in 1...8 {
+                    let across = start + offset
+                    let along = scene.border + scene.cellWidth * (CGFloat(cell) + 0.5)
+                    for point in [CGPoint(x: across, y: along), CGPoint(x: along, y: across)] {
+                        game.probes = 0
+                        game.marks = [:]
+                        scene.slots.values.forEach { $0.isHidden = true }
+
+                        scene.handleTouch(point)
+
+                        XCTAssertEqual(1, game.probes + game.marks.count, "tap at \(point) marked \(game.marks)")
+                    }
+                }
+            }
+        }
+    }
+
+    func testTappingTheMiddleOfEachSquareMarksThatSquare() {
+        let scene = GameScene(size: CGSize(width: 390, height: 390))
+        let game = BlackBoxGame(size: 4)
+        scene.game = game
+
+        for row in 0...7 {
+            for column in 0...7 {
+                game.marks = [:]
+                scene.handleTouch(scene.centerOfSquare(column: column, row: row))
+                XCTAssertEqual([Location(column, row): true], game.marks)
+            }
+        }
+    }
+}
+
+extension GameScene {
+    func centerOfSquare(column: Int, row: Int) -> CGPoint {
+        CGPoint(x: border + cellWidth * (CGFloat(column) + 1.5),
+                y: size.width - border - cellWidth * (CGFloat(row) + 1.5))
+    }
+}
