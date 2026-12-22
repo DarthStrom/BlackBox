@@ -383,6 +383,13 @@ class InstructionsTests: XCTestCase {
             read.fulfill()
         }
         wait(for: [read], timeout: 10)
+
+        let counted = expectation(description: "count phone links")
+        webView.evaluateJavaScript("document.querySelectorAll('a[href^=\"tel:\"]').length") { count, _ in
+            XCTAssertEqual(0, count as? Int, "diagram numbers became phone links")
+            counted.fulfill()
+        }
+        wait(for: [counted], timeout: 10)
     }
 }
 
