@@ -310,3 +310,49 @@ extension GameScene {
                 y: size.width - border - cellWidth * (CGFloat(row) + 1.5))
     }
 }
+
+class FinishedGameTests: XCTestCase {
+
+    var subject: GameViewController!
+    var game: BlackBoxGame!
+
+    override func setUp() {
+        subject = UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController() as? GameViewController
+        subject.loadViewIfNeeded()
+        game = subject.scene.game as? BlackBoxGame
+
+        let emptySquares = game.board.slots.filter { !$0.value }.map { $0.key }
+        emptySquares.prefix(game.size).forEach(tap)
+        subject.finished(UIButton())
+    }
+
+    func testBoardIgnoresTapsOnceAnswersAreShown() {
+        let marks = game.marks
+        let probes = game.probes
+
+        game.board.slots.keys.forEach(tap)
+        subject.scene.handleTouch(CGPoint(x: subject.scene.border + 1, y: subject.scene.size.width / 2 + 1))
+
+        XCTAssertEqual(marks, game.marks)
+        XCTAssertEqual(probes, game.probes)
+    }
+
+    func testFinishedButtonStaysHiddenOnceAnswersAreShown() {
+        subject.touchesBegan([], with: nil)
+
+        XCTAssertTrue(subject.finishedButton.isHidden)
+        XCTAssertFalse(subject.newGameButton.isHidden)
+    }
+
+    func testNewGameUnlocksTheBoard() {
+        subject.newGame(UIButton())
+
+        tap(Location(0, 0))
+
+        XCTAssertEqual(1, subject.scene.game.marks.count)
+    }
+
+    private func tap(_ square: Location) {
+        subject.scene.handleTouch(subject.scene.centerOfSquare(column: square.x, row: square.y))
+    }
+}

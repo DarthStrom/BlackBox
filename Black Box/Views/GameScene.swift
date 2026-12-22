@@ -9,6 +9,7 @@ class GameScene: SKScene {
     let soundNewGame = SKAction.playSoundFileNamed("NewGame.wav", waitForCompletion: false)
 
     var detours = 0
+    var isLocked = false
     var game: Game!
     var level: Level!
     var entryPoints = [Int: EntryPoint](minimumCapacity: 32)
@@ -180,6 +181,8 @@ class GameScene: SKScene {
     }
 
     func handleTouch(_ location: CGPoint) {
+        guard !isLocked else { return }
+
         // A tap is either on the board or on an entry point, never both.
         if let slot = slotNumber(coordinates: location), let s = self.slots[slot - 1] {
             toggle(slot: s)

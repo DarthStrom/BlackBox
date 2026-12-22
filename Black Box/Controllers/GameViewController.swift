@@ -37,6 +37,7 @@ class GameViewController: UIViewController {
             scene.showIncorrectBalls()
             scene.showMissedBalls()
             scene.showCorrectBalls()
+            scene.isLocked = true
             updateScore()
             playFinishSound()
             showNewGameButton()
@@ -135,6 +136,8 @@ class GameViewController: UIViewController {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard !scene.isLocked else { return }
+
         finishedButton.isHidden = !scene.isFinishable
         balls.isHidden = scene.isFinishable || !newGameButton.isHidden
     }
