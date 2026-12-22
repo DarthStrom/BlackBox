@@ -11,7 +11,9 @@ class InstructionsViewController: UIViewController {
         let inputText = try? String(contentsOfFile: filePath!, encoding: String.Encoding.utf8)
         var markdown = Markdown()
         let outputHtml: String = markdown.transform(inputText!)
-        webView.loadHTMLString(outputHtml, baseURL: URL(fileURLWithPath: bundle.bundlePath))
+        // Without a viewport, WKWebView lays the page out at desktop width and shrinks the text.
+        let viewport = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+        webView.loadHTMLString(viewport + outputHtml, baseURL: URL(fileURLWithPath: bundle.bundlePath))
     }
 
     @IBAction func dismiss(_ sender: UIButton) {

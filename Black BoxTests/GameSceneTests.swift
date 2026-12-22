@@ -7,6 +7,7 @@
 //
 
 import XCTest
+import WebKit
 import Moxie
 @testable import Black_Box
 
@@ -354,5 +355,40 @@ class FinishedGameTests: XCTestCase {
 
     private func tap(_ square: Location) {
         subject.scene.handleTouch(subject.scene.centerOfSquare(column: square.x, row: square.y))
+    }
+}
+
+class InstructionsTests: XCTestCase {
+
+    func testShowsTheInstructionsInAWKWebView() throws {
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        let game = try XCTUnwrap(storyboard.instantiateInitialViewController() as? GameViewController)
+        let windowScene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: windowScene)
+        window.rootViewController = game
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        let help = try XCTUnwrap(game.view.button(titled: "Help"))
+        help.sendActions(for: .touchUpInside)
+        let instructions = try XCTUnwrap(game.presentedViewController as? InstructionsViewController)
+
+        let webView = try XCTUnwrap(instructions.value(forKey: "webView") as? WKWebView)
+        let loaded = expectation(for: NSPredicate { _, _ in !webView.isLoading }, evaluatedWith: nil)
+        wait(for: [loaded], timeout: 10)
+
+        let read = expectation(description: "read the page")
+        webView.evaluateJavaScript("document.body.innerText") { text, _ in
+            XCTAssertTrue((text as? String ?? "").contains("The object is to find the hidden balls"))
+            read.fulfill()
+        }
+        wait(for: [read], timeout: 10)
+    }
+}
+
+private extension UIView {
+    func button(titled title: String) -> UIButton? {
+        if let button = self as? UIButton, button.currentTitle == title { return button }
+        return subviews.lazy.compactMap { $0.button(titled: title) }.first
     }
 }
