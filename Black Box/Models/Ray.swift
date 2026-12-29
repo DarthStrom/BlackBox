@@ -2,11 +2,6 @@ struct Ray {
     let entry: Int
     let board: Board
 
-    init(entry: Int, board: Board) {
-        self.entry = entry
-        self.board = board
-    }
-
     func shoot() -> ExitResult? {
         if var position = board.getLocationFor(entry: entry) {
             if let direction = board.getDirectionFor(entry: entry) {
