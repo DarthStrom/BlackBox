@@ -26,13 +26,13 @@ class GameSceneTests: XCTestCase {
     }
 
     func testIsFinishableIfGameIsFinishable() {
-        mockGame.stub(function: "isFinishable", return: true)
+        when(mockGame.isFinishable, thenReturn: true)
 
         XCTAssertTrue(subject.isFinishable)
     }
 
     func testIsNotFinishableIfGameIsNotFinishable() {
-        mockGame.stub(function: "isFinishable", return: false)
+        when(mockGame.isFinishable, thenReturn: false)
 
         XCTAssertFalse(subject.isFinishable)
     }
@@ -45,25 +45,25 @@ class GameSceneTests: XCTestCase {
 
     func testGetsIncorrectBallsScore() {
         let balls: [Location] = [Location(1,1), Location(2,2), Location(3,3), Location(4,4)]
-        mockGame.stub(function: "incorrectBalls", return: balls)
+        when(mockGame.incorrectBalls, thenReturn: balls)
 
         XCTAssertEqual(String(4*5), subject.incorrectBalls)
     }
 
     func testIncorrectBallsScoresZero() {
-        mockGame.stub(function: "incorrectBalls", return: 0)
+        when(mockGame.incorrectBalls, thenReturn: [])
 
         XCTAssertEqual("0", subject.incorrectBalls)
     }
 
     func testGetsParFromLevel() {
-        mockLevel.stub(function: "par", return: 4)
+        when(mockLevel.par, thenReturn: 4)
 
         XCTAssertEqual(4, subject.par)
     }
 
     func testGetsScoreFromGame() {
-        mockGame.stub(function: "score", return: 27)
+        when(mockGame.score, thenReturn: 27)
 
         XCTAssertEqual("27", subject.score)
     }
@@ -77,7 +77,7 @@ class GameSceneTests: XCTestCase {
     }
 
     func testShootSlot1() {
-        mockGame.stub(function: "probe", return: ExitResult.hit)
+        when(mockGame.probe(entry: 1), thenReturn: .hit)
 
         shootSlot(number: 1)
 
@@ -87,7 +87,7 @@ class GameSceneTests: XCTestCase {
     }
 
     func testShootSlot2() {
-        mockGame.stub(function: "probe", return: ExitResult.detour(1))
+        when(mockGame.probe(entry: 2), thenReturn: .detour(1))
 
         shootSlot(number: 2)
 
@@ -101,7 +101,7 @@ class GameSceneTests: XCTestCase {
     }
 
     func testShootSlot3() {
-        mockGame.stub(function: "probe", return: ExitResult.reflection)
+        when(mockGame.probe(entry: 3), thenReturn: .reflection)
 
         shootSlot(number: 3)
 
@@ -111,36 +111,46 @@ class GameSceneTests: XCTestCase {
     }
 
     func testShootSlot9() {
+        when(mockGame.probe(entry: 9), thenReturn: .hit)
+
         shootSlot(number: 9)
 
         XCTAssertFalse(subject.entryPoints[9]!.isHidden)
     }
 
     func testShootSlot18() {
+        when(mockGame.probe(entry: 18), thenReturn: .hit)
+
         shootSlot(number: 18)
 
         XCTAssertFalse(subject.entryPoints[18]!.isHidden)
     }
 
     func testShootSlot28() {
+        when(mockGame.probe(entry: 28), thenReturn: .hit)
+
         shootSlot(number: 28)
 
         XCTAssertFalse(subject.entryPoints[28]!.isHidden)
     }
 
     func testShootSlot29() {
+        when(mockGame.probe(entry: 29), thenReturn: .hit)
+
         shootSlot(number: 29)
 
         XCTAssertFalse(subject.entryPoints[29]!.isHidden)
     }
 
     func testShootSlot30() {
+        when(mockGame.probe(entry: 30), thenReturn: .hit)
+
         shootSlot(number: 30)
 
         XCTAssertFalse(subject.entryPoints[30]!.isHidden)
     }
 
-    func testDoesNothingWhenTouchingNoEntryPointsOrSlots() {
+    func testDoesNothingWhenTouchingNoEntryPointsOrSlots() throws {
         subject.handleTouch(CGPoint(x: 1.0, y: 1.0))
 
         for entryPoint in subject.entryPoints {
@@ -149,6 +159,7 @@ class GameSceneTests: XCTestCase {
         for slot in subject.slots {
             XCTAssertTrue(slot.1.isHidden)
         }
+        try verify(mockGame.probe(entry: anything()), times: 0)
     }
 
     func testToggleSlot00() {
@@ -163,7 +174,7 @@ class GameSceneTests: XCTestCase {
 
     func testCanShowIncorrectBalls() {
         let incorrect = [Location(0, 0)]
-        mockGame.stub(function: "incorrectBalls", return: incorrect)
+        when(mockGame.incorrectBalls, thenReturn: incorrect)
 
         subject.showIncorrectBalls()
 
@@ -172,7 +183,7 @@ class GameSceneTests: XCTestCase {
 
     func testCanShowMissedBalls() {
         let missed = [Location(0, 0)]
-        mockGame.stub(function: "missedBalls", return: missed)
+        when(mockGame.missedBalls, thenReturn: missed)
 
         subject.showMissedBalls()
 
@@ -181,7 +192,7 @@ class GameSceneTests: XCTestCase {
 
     func testCanShowCorrectBalls() {
         let correct = [Location(0, 0)]
-        mockGame.stub(function: "correctBalls", return: correct)
+        when(mockGame.correctBalls, thenReturn: correct)
 
         subject.showCorrectBalls()
 
@@ -208,59 +219,30 @@ class GameSceneTests: XCTestCase {
     }
 
     class MockGame: Mock, Game {
-        var moxie = Moxie()
+        let moxie = Moxie()
 
         var probes = 0
         var marks = [Location : Bool]()
         var size = 0
 
-        func placeAt(column: Int, andRow row: Int) {
-            record(function: "placeAt", wasCalledWith: [column, row])
-        }
+        func placeAt(column: Int, andRow row: Int) { call(column, row) }
+        func markBallAt(column: Int, andRow row: Int) { call(column, row) }
+        func removeMarkAt(column: Int, andRow row: Int) { call(column, row) }
 
-        func markBallAt(column: Int, andRow row: Int) {
-            record(function: "markBallAt", wasCalledWith: [column, row])
-        }
+        var isFinishable: Bool { call() }
+        var incorrectBalls: [Location] { call() }
+        var missedBalls: [Location] { call() }
+        var correctBalls: [Location] { call() }
+        var score: Int { call() }
 
-        func removeMarkAt(column: Int, andRow row: Int) {
-            record(function: "removeMarkAt", wasCalledWith: [column, row])
-        }
-
-        var isFinishable: Bool {
-            return value(forFunction: "isFinishable") ?? false
-        }
-
-        var incorrectBalls: [Location] {
-            return value(forFunction: "incorrectBalls") ?? []
-        }
-
-        var missedBalls: [Location] {
-            return value(forFunction: "missedBalls") ?? []
-        }
-
-        var correctBalls: [Location] {
-            return value(forFunction: "correctBalls") ?? []
-        }
-
-        var score: Int {
-            return value(forFunction: "score") ?? 0
-        }
-
-        func probe(entry: Int) -> ExitResult? {
-            return value(forFunction: "probe") ?? .hit
-        }
+        func probe(entry: Int) -> ExitResult? { call(entry) }
     }
 
     class MockLevel: Mock, Level {
-        var moxie = Moxie()
+        let moxie = Moxie()
 
-        var par: Int {
-            return value(forFunction: "par") ?? 0
-        }
-
-        var balls: [Location] {
-            return value(forFunction: "balls") ?? [Location]()
-        }
+        var par: Int { call() }
+        var balls: [Location] { call() }
     }
 }
 
