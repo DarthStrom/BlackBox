@@ -9,6 +9,7 @@ class GameScene: SKScene {
     let soundNewGame = SKAction.playSoundFileNamed("NewGame.wav", waitForCompletion: false)
 
     var detours = 0
+    var isLocked = false
     var game: Game!
     var level: Level!
     var entryPoints = [Int: EntryPoint](minimumCapacity: 32)
@@ -180,12 +181,14 @@ class GameScene: SKScene {
     }
 
     func handleTouch(_ location: CGPoint) {
-        if let entryPoint = entryPointNumber(coordinates: location),
-            let p = self.entryPoints[entryPoint] {
-            shootFrom(p)
-        }
+        guard !isLocked else { return }
+
+        // A tap is either on the board or on an entry point, never both.
         if let slot = slotNumber(coordinates: location), let s = self.slots[slot - 1] {
             toggle(slot: s)
+        } else if let entryPoint = entryPointNumber(coordinates: location),
+            let p = self.entryPoints[entryPoint] {
+            shootFrom(p)
         }
     }
 
@@ -269,31 +272,16 @@ class GameScene: SKScene {
     }
 
     func slotNumber(coordinates: CGPoint) -> Int? {
-        if pointInBox(coordinates,
-                      (Int(cellWidth + border), Int(cellWidth + border)),
-                      (Int(size.width - border - cellWidth),
-                       Int(size.width - border - cellWidth))) {
-            let column = Int(ceil((coordinates.x - (cellWidth + border))/cellWidth))
-            let row = Int(8.0 - ceil((coordinates.y - (cellWidth + border))/cellWidth))
+        let left = border + cellWidth
+        let top = size.width - border - cellWidth
+        let boardWidth = cellWidth * 8
+        let x = coordinates.x - left
+        let y = top - coordinates.y
 
-            return 8*row + column
-        }
-        return nil
-    }
+        guard (0...boardWidth).contains(x), (0...boardWidth).contains(y) else { return nil }
 
-    func pointInBox(
-        _ coordinates: CGPoint,
-        _ point1: (x: Int, y: Int),
-        _ point2: (x: Int, y: Int)
-        ) -> Bool {
-
-        let theX = Int(coordinates.x)
-        let theY = Int(coordinates.y)
-        switch (theX, theY) {
-        case (point1.x...point2.x, point1.y...point2.y):
-            return true
-        default:
-            return false
-        }
+        let column = min(Int(x / cellWidth), 7)
+        let row = min(Int(y / cellWidth), 7)
+        return 8*row + column + 1
     }
 }

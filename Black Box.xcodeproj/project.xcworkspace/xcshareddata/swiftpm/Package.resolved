@@ -1,4 +1,5 @@
 {
+  "originHash" : "976be8008b19f0bc8c1da19bd3fa44be6797e0aae79bd0b9d429f90783925507",
   "pins" : [
     {
       "identity" : "cwlcatchexception",
@@ -23,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/DarthStrom/Moxie",
       "state" : {
-        "revision" : "63edb245cbfbbb861565749fc23fcdd17ebfd3cd",
-        "version" : "0.2.2"
+        "revision" : "800c8d87e5fd1d4ad46fdb39382d5df8c0783002",
+        "version" : "0.3.0"
       }
     },
     {
@@ -46,5 +47,5 @@
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }
